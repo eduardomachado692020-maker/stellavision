@@ -1,0 +1,43 @@
+name: Build EXE (StellaVisionMG)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'StellaVisionMG/**'
+      - '.github/workflows/build-exe.yml'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip==25.2
+          pip install -r StellaVisionMG/requirements.txt
+          pip install pyinstaller==6.8.0
+
+      - name: Build EXE with PyInstaller
+        run: >
+          pyinstaller
+          --name StellaVisionMG
+          --onefile
+          --windowed
+          --add-data "StellaVisionMG/templates;templates"
+          --add-data "StellaVisionMG/static;static"
+          StellaVisionMG/app.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StellaVisionMG-EXE
+          path: dist/StellaVisionMG.exe
